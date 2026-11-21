@@ -183,9 +183,13 @@ function Signup() {
           </button>
         </form>
 
-        <p className="signup-required-note">
-          <span className="required-star"></span>
-        </p>
+        <button
+          type="button"
+          className="demo-note"
+          onClick={handleDemoDetails}
+        >
+          Fill Demo Details
+        </button>
 
       </section>
     </main>

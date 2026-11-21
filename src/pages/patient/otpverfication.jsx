@@ -53,29 +53,55 @@ function OTPVerification() {
     document.getElementById(`otp-${nextIndex}`)?.focus();
   };
 
-  
-const handleVerify = (e) => {
-  e.preventDefault();
+  // Verify OTP and create patient ID
+  const handleVerify = (e) => {
+    e.preventDefault();
 
-  const enteredOtp = otp.join("");
+    const enteredOtp = otp.join("");
 
-  if (enteredOtp.length !== 6) {
-    setError("Please enter all 6 digits.");
-    return;
-  }
+    if (enteredOtp.length !== 6) {
+      setError("Please enter all 6 digits.");
+      return;
+    }
 
-  if (enteredOtp !== "123456") {
-    setError("Invalid OTP. Please enter the correct OTP.");
-    return;
-  }
+    if (enteredOtp !== "123456") {
+      setError("Invalid OTP. Please enter the correct OTP.");
+      return;
+    }
 
-  setError("");
+    const signupData = JSON.parse(
+      sessionStorage.getItem("patientSignup") || "null"
+    );
 
-  sessionStorage.setItem("patientVerified", "true");
+    if (!signupData) {
+      setError("Signup details not found. Please register again.");
+      return;
+    }
 
-  navigate("/patient/healthprofile");
-};
+    // Create a unique Patient ID
+    const patientId = `MV360-${Date.now()}-${Math.floor(
+      1000 + Math.random() * 9000
+    )}`;
 
+    // Save logged-in patient details
+    const loggedInPatient = {
+      patientId,
+      fullName: signupData.fullName,
+      mobile: signupData.mobile,
+      email: signupData.email,
+    };
+
+    localStorage.setItem(
+      "loggedInPatient",
+      JSON.stringify(loggedInPatient)
+    );
+
+    // Save verification status
+    sessionStorage.setItem("patientVerified", "true");
+
+    setError("");
+    navigate("/patient/healthprofile");
+  };
 
   const handleResend = () => {
     setOtp(["", "", "", "", "", ""]);
@@ -89,7 +115,6 @@ const handleVerify = (e) => {
     <main className="verification-page">
       <section className="verification-card">
 
-        {/* Back Button */}
         <button
           type="button"
           className="verification-back"
@@ -99,7 +124,6 @@ const handleVerify = (e) => {
           &#8592;
         </button>
 
-        {/* Verification Icon */}
         <div className="verification-logo">
           <div className="verification-icon">
             <svg
@@ -118,14 +142,12 @@ const handleVerify = (e) => {
           </div>
         </div>
 
-        {/* Heading */}
         <h2>Verify Your Account</h2>
 
         <p className="verification-description">
           Enter the 6-digit verification code to continue.
         </p>
 
-        {/* OTP Form */}
         <form
           className="verification-form"
           onSubmit={handleVerify}
@@ -134,7 +156,6 @@ const handleVerify = (e) => {
             Enter OTP
           </label>
 
-          {/* Six Separate OTP Boxes */}
           <div className="otp-boxes" onPaste={handlePaste}>
             {otp.map((digit, index) => (
               <input
@@ -156,21 +177,18 @@ const handleVerify = (e) => {
             ))}
           </div>
 
-          {/* Error */}
           {error && (
             <p className="verification-error">
               {error}
             </p>
           )}
 
-          {/* Demo Message */}
           {message && (
             <p className="verification-message">
               {message}
             </p>
           )}
 
-          {/* Verify Button */}
           <button
             type="submit"
             className="verification-submit"
@@ -179,7 +197,6 @@ const handleVerify = (e) => {
           </button>
         </form>
 
-        {/* Resend OTP */}
         <div className="verification-resend">
           <span>Didn't receive the code?</span>
 
@@ -190,6 +207,10 @@ const handleVerify = (e) => {
             Resend OTP
           </button>
         </div>
+
+        <p className="verification-message">
+          Demo OTP: 123456
+        </p>
 
       </section>
     </main>

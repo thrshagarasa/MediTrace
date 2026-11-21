@@ -10,17 +10,19 @@ function HealthProfile() {
     sessionStorage.getItem("patientSignup") || "{}"
   );
 
-  
-const [formData, setFormData] = useState({
-  fullName: savedSignup.fullName || "Ananya Sharma",
-  dateOfBirth: "2002-05-14",
-  gender: "Female",
-  bloodGroup: "O+",
-  hasAllergies: "Yes",
-  allergies: "Penicillin - skin rash",
-  emergencyContact: "9876543210",
-});
+  const savedProfile = JSON.parse(
+    sessionStorage.getItem("patientHealthProfile") || "{}"
+  );
 
+  const [formData, setFormData] = useState({
+    fullName: savedProfile.fullName || savedSignup.fullName || "Ananya Sharma",
+    dateOfBirth: savedProfile.dateOfBirth || "2002-05-14",
+    gender: savedProfile.gender || "Female",
+    bloodGroup: savedProfile.bloodGroup || "O+",
+    hasAllergies: savedProfile.hasAllergies || "Yes",
+    allergies: savedProfile.allergies || "Penicillin - skin rash",
+    emergencyContact: savedProfile.emergencyContact || "9876543210",
+  });
 
   const [photo, setPhoto] = useState(
     sessionStorage.getItem("patientPhoto") || ""
@@ -28,7 +30,7 @@ const [formData, setFormData] = useState({
 
   const [error, setError] = useState("");
 
-  // Handle form input changes
+  // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -51,7 +53,7 @@ const [formData, setFormData] = useState({
     setError("");
   };
 
-  // Handle patient photo upload
+  // Upload patient photo
   const handlePhotoUpload = (e) => {
     const file = e.target.files?.[0];
 
@@ -95,7 +97,7 @@ const [formData, setFormData] = useState({
     }
   };
 
-  // Submit patient profile
+  // Save health profile and continue
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -114,13 +116,8 @@ const [formData, setFormData] = useState({
       return;
     }
 
-    if (!formData.gender) {
-      setError("Please select your gender.");
-      return;
-    }
-
-    if (!formData.bloodGroup) {
-      setError("Please select your blood group.");
+    if (!formData.gender || !formData.bloodGroup) {
+      setError("Please complete all required fields.");
       return;
     }
 
@@ -150,18 +147,41 @@ const [formData, setFormData] = useState({
         "patientHealthProfile",
         JSON.stringify(formData)
       );
+      localStorage.setItem(
+        "patientHealthProfile",
+        JSON.stringify(formData)
+      );
+
+      // Update logged in patient name
+      try {
+        const currentPatient = JSON.parse(localStorage.getItem("loggedInPatient") || "{}");
+        if (currentPatient.patientId) {
+          currentPatient.fullName = formData.fullName;
+          localStorage.setItem("loggedInPatient", JSON.stringify(currentPatient));
+        }
+      } catch {
+        // Safe to ignore
+      }
 
       if (photo) {
         sessionStorage.setItem("patientPhoto", photo);
+        try {
+          localStorage.setItem("patientPhoto", photo);
+        } catch {
+          // If local storage quota exceeded with big photo, sessionStorage still has it
+        }
       } else {
         sessionStorage.removeItem("patientPhoto");
+        localStorage.removeItem("patientPhoto");
       }
 
       setError("");
+
+      // Navigate to Add Medical Records
       navigate("/patient/uploadrecords");
     } catch {
       setError(
-        "Unable to save the photo. Please choose a smaller image."
+        "Unable to save your profile. Please choose a smaller photo."
       );
     }
   };
@@ -180,7 +200,7 @@ const [formData, setFormData] = useState({
           &#8592;
         </button>
 
-        {/* MediVault 360 Branding */}
+        {/* MediVault Branding */}
         <div className="health-brand">
           <div className="health-brand-icon">
             <svg
@@ -198,12 +218,14 @@ const [formData, setFormData] = useState({
                 rx="12"
                 fill="#2168C9"
               />
+
               <path
                 d="M24 12V36M12 24H36"
                 stroke="white"
                 strokeWidth="5"
                 strokeLinecap="round"
               />
+
               <path
                 d="M12 34L18 28L23 32L34 20"
                 stroke="#BFE1FF"
@@ -222,7 +244,7 @@ const [formData, setFormData] = useState({
           </div>
         </div>
 
-        {/* Page Heading */}
+        {/* Heading */}
         <div className="health-profile-heading">
           <p className="health-profile-tag">
             PATIENT INFORMATION
@@ -239,10 +261,7 @@ const [formData, setFormData] = useState({
         <div className="patient-photo-section">
           <div className="patient-photo-preview">
             {photo ? (
-              <img
-                src={photo}
-                alt="Patient profile"
-              />
+              <img src={photo} alt="Patient profile" />
             ) : (
               <svg
                 viewBox="0 0 24 24"
@@ -408,7 +427,7 @@ const [formData, setFormData] = useState({
             </div>
           </div>
 
-          {/* Allergy Description - Only when Yes */}
+          {/* Allergy Description */}
           {formData.hasAllergies === "Yes" && (
             <div className="health-form-group allergy-description">
               <label htmlFor="allergies">
@@ -455,17 +474,14 @@ const [formData, setFormData] = useState({
             />
           </div>
 
-          {/* Error */}
+          {/* Error Message */}
           {error && (
-            <p
-              className="health-profile-error"
-              role="alert"
-            >
+            <p className="health-profile-error" role="alert">
               {error}
             </p>
           )}
 
-          {/* Save Button */}
+          {/* Save and Continue */}
           <button
             type="submit"
             className="health-profile-submit"
@@ -475,6 +491,7 @@ const [formData, setFormData] = useState({
           </button>
 
         </form>
+
       </section>
     </main>
   );
