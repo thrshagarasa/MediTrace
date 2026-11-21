@@ -1,0 +1,1145 @@
+
+/* =========================================
+   GLOBAL RESET
+========================================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  font-family: Arial, sans-serif;
+}
+
+
+/* =========================================
+   SCREEN 1 - HOME PAGE
+========================================= */
+
+.mv-home {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: #f2f5fa;
+}
+
+.mv-home-card {
+  width: 100%;
+  max-width: 390px;
+  min-height: 650px;
+  padding: 30px 22px;
+  background: #ffffff;
+  border: 1px solid #d5dce5;
+  border-radius: 25px;
+  box-shadow: 0 8px 25px rgba(20, 50, 80, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* LOGO */
+
+.mv-logo {
+  width: 180px;
+  height: 145px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 15px;
+}
+
+/* DOCTOR IMAGE */
+
+.mv-doctor-image {
+  width: 100%;
+  height: 225px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.mv-doctor-image img {
+  width: 100%;
+  max-width: 330px;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* HOME HEADING */
+
+.mv-home-card h2 {
+  color: #172a3b;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+
+/* CREATE ACCOUNT BUTTON */
+
+.mv-create-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 9px;
+  background: #2168c9;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(33, 104, 201, 0.2);
+  transition: all 0.25s ease;
+}
+
+.mv-create-btn:hover {
+  background: #174f9e;
+  transform: translateY(-2px);
+}
+
+/* SIGN IN BUTTON */
+
+.mv-signin-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 9px;
+  background: #f1f5fa;
+  color: #172a3b;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.mv-signin-btn:hover {
+  background: #e3edf8;
+}
+
+
+/* =========================================
+   SCREEN 2 - PATIENT SIGNUP
+========================================= */
+
+.signup-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: #f2f5fa;
+}
+
+.signup-card {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  min-height: 600px;
+  padding: 55px 25px 30px;
+  background: #ffffff;
+  border: 1px solid #d5dce5;
+  border-radius: 24px;
+  box-shadow: 0 8px 25px rgba(20, 50, 80, 0.08);
+}
+
+/* BACK BUTTON */
+
+.signup-back {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  border: none;
+  background: transparent;
+  color: #172a3b;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* HEADING */
+
+.signup-card h2 {
+  text-align: center;
+  color: #111827;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 35px;
+}
+
+/* FORM */
+
+.signup-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+/* INPUT FIELDS */
+
+.signup-input {
+  width: 100%;
+  height: 49px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #d7dee8;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.signup-input:focus-within {
+  border-color: #2168c9;
+  box-shadow: 0 0 0 2px rgba(33, 104, 201, 0.1);
+}
+
+.signup-input > span {
+  color: #334b60;
+  font-size: 18px;
+}
+
+.signup-input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #111827;
+  font-size: 13px;
+}
+
+.signup-input input::placeholder {
+  color: #66717e;
+}
+
+/* PASSWORD TOGGLE */
+
+.password-toggle {
+  border: none;
+  background: transparent;
+  color: #34495e;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* TERMS */
+
+.signup-terms {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: #26384a;
+  cursor: pointer;
+}
+
+.signup-terms input {
+  width: 15px;
+  height: 15px;
+  accent-color: #2168c9;
+  cursor: pointer;
+}
+
+/* REQUIRED STAR */
+
+.required-star {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+/* ERROR */
+
+.signup-error {
+  color: #d12d35;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* SIGNUP BUTTON */
+
+.signup-submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 9px;
+  background: #2168c9;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(33, 104, 201, 0.2);
+  transition: 0.25s;
+}
+
+.signup-submit:hover {
+  background: #174f9e;
+}
+
+/* REQUIRED NOTE */
+
+.signup-required-note {
+  margin-top: 18px;
+  text-align: left;
+  color: #718096;
+  font-size: 11px;
+}
+
+.demo-note {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #8993a3;
+  text-align: center;
+}
+
+
+/* =========================================
+   SCREEN 3 - OTP VERIFICATION
+========================================= */
+
+.verification-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: #f2f5fa;
+}
+
+.verification-card {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  padding: 75px 38px 38px;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(20, 50, 80, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* BACK BUTTON */
+
+.verification-back {
+  position: absolute;
+  top: 22px;
+  left: 25px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #172a3b;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* ICON */
+
+.verification-logo {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.verification-icon {
+  width: 67px;
+  height: 67px;
+  border-radius: 50%;
+  background: #e8f0ff;
+  color: #2456a6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* HEADING */
+
+.verification-card h2 {
+  width: 100%;
+  text-align: center;
+  color: #172b4d;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.verification-description {
+  width: 100%;
+  text-align: center;
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+/* FORM */
+
+.verification-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* OTP LABEL */
+
+.verification-otp-label {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: #263445;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* SIX OTP BOXES */
+
+.otp-boxes {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.otp-boxes input {
+  display: block;
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 53px;
+  padding: 0;
+  border: 1px solid #d5dce7;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #174a83;
+  font-family: Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+  letter-spacing: normal;
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.otp-boxes input:focus {
+  border: 2px solid #2168c9;
+  box-shadow: 0 0 0 3px rgba(33, 104, 201, 0.10);
+}
+
+/* OTP ERROR */
+
+.verification-error {
+  color: #dc2626;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: -12px;
+  margin-bottom: 15px;
+}
+
+.verification-message {
+  color: #526b88;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: -12px;
+  margin-bottom: 15px;
+}
+
+/* VERIFY BUTTON */
+
+.verification-submit {
+  width: 100%;
+  height: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: none;
+  border-radius: 9px;
+  background: #2168c9;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(33, 104, 201, 0.2);
+  transition: all 0.25s ease;
+}
+
+.verification-submit:hover {
+  background: #174f9e;
+  transform: translateY(-1px);
+}
+
+/* RESEND */
+
+.verification-resend {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 27px;
+  color: #718096;
+  font-size: 13px;
+  text-align: center;
+}
+
+.verification-resend button {
+  border: none;
+  background: transparent;
+  color: #2456a6;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.verification-resend button:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================
+   SCREEN 4 - PATIENT HEALTH PROFILE
+========================================= */
+
+.health-profile-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 35px 18px;
+  background: #f2f5fa;
+}
+
+/* MAIN PROFILE CARD */
+
+.health-profile-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  padding: 35px 42px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  box-shadow: 0 10px 35px rgba(20, 50, 80, 0.08);
+}
+
+/* BACK BUTTON */
+
+.health-profile-back {
+  position: absolute;
+  top: 22px;
+  left: 23px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #263b53;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.health-profile-back:hover {
+  color: #2168c9;
+}
+
+/* MEDIVAULT BRANDING */
+
+.health-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 27px;
+}
+
+.health-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.health-brand-text h1 {
+  color: #183d67;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.health-brand-text h1 span {
+  color: #2168c9;
+}
+
+.health-brand-text p {
+  margin-top: 4px;
+  color: #8492a6;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+/* PROFILE HEADING */
+
+.health-profile-heading {
+  text-align: center;
+  margin-bottom: 23px;
+}
+
+.health-profile-tag {
+  color: #2168c9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  margin-bottom: 9px;
+}
+
+.health-profile-heading h2 {
+  color: #172b4d;
+  font-size: 25px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.health-profile-heading > p:last-child {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* PATIENT PHOTO SECTION */
+
+.patient-photo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  margin-bottom: 26px;
+  background: #f8faff;
+  border: 1px dashed #cbd8e8;
+  border-radius: 13px;
+}
+
+/* PHOTO PREVIEW */
+
+.patient-photo-preview {
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  border: 3px solid #dce9fa;
+  background: #eaf1fc;
+  color: #6d8eb8;
+  flex-shrink: 0;
+}
+
+.patient-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* PHOTO ACTIONS */
+
+.patient-photo-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+/* UPLOAD PHOTO BUTTON */
+
+.patient-photo-upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 17px;
+  border: 1px solid #2168c9;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #2168c9;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.patient-photo-upload:hover {
+  background: #eaf2ff;
+}
+
+.patient-photo-upload span {
+  font-size: 17px;
+}
+
+/* PHOTO FILE NOTE */
+
+.patient-photo-actions p {
+  color: #8996a8;
+  font-size: 10px;
+}
+
+/* REMOVE PHOTO */
+
+.patient-photo-remove {
+  border: none;
+  background: transparent;
+  color: #d12d35;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* PROFILE FORM */
+
+.health-profile-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+/* FORM GROUP */
+
+.health-form-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* FORM LABEL */
+
+.health-form-group label {
+  color: #263b53;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* REQUIRED INDICATOR */
+
+.health-form-group label > span:not(.optional-label) {
+  color: #dc2626;
+}
+
+/* OPTIONAL INDICATOR */
+
+.optional-label {
+  color: #8996a8;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* INPUTS, SELECTS AND TEXTAREA */
+
+.health-form-group input,
+.health-form-group select,
+.health-form-group textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #d7e0eb;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #263b53;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* FOCUS EFFECT */
+
+.health-form-group input:focus,
+.health-form-group select:focus,
+.health-form-group textarea:focus {
+  border-color: #2168c9;
+  box-shadow: 0 0 0 3px rgba(33, 104, 201, 0.09);
+}
+
+/* PLACEHOLDER */
+
+.health-form-group input::placeholder,
+.health-form-group textarea::placeholder {
+  color: #9aa7b8;
+}
+
+/* SELECT */
+
+.health-form-group select {
+  cursor: pointer;
+}
+
+/* TEXTAREA */
+
+.health-form-group textarea {
+  min-height: 95px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* ERROR MESSAGE */
+
+.health-profile-error {
+  color: #dc2626;
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  padding: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* SAVE BUTTON */
+
+.health-profile-submit {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 5px;
+  padding: 13px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  border-radius: 9px;
+  background: #2168c9;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(33, 104, 201, 0.2);
+  transition: 0.25s ease;
+}
+
+.health-profile-submit:hover {
+  background: #174f9e;
+  transform: translateY(-1px);
+}
+
+.health-profile-submit span {
+  font-size: 19px;
+}
+
+/* FOOTER NOTE */
+
+.health-profile-note {
+  color: #8996a8;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+
+/* =========================================
+   SCREEN 4 - ALLERGY QUESTION
+   NO HIGHLIGHTED BACKGROUND
+========================================= */
+
+.allergy-question {
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.allergy-options {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-top: 5px;
+}
+
+.allergy-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #263b53;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.allergy-option input {
+  width: 16px;
+  height: 16px;
+  min-height: auto;
+  padding: 0;
+  accent-color: #2168c9;
+  cursor: pointer;
+}
+
+.allergy-option span {
+  color: #263b53;
+}
+
+/* ALLERGY DESCRIPTION */
+
+.allergy-description {
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  animation: allergyAppear 0.2s ease;
+}
+
+.allergy-description textarea {
+  width: 100%;
+  min-height: 95px;
+}
+
+.allergy-help-text {
+  color: #8996a8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@keyframes allergyAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .mv-home,
+  .signup-page,
+  .verification-page {
+    padding: 20px;
+  }
+
+  .mv-home-card {
+    max-width: 390px;
+  }
+
+  .verification-card {
+    max-width: 430px;
+  }
+
+  .health-profile-card {
+    max-width: 500px;
+  }
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+
+  /* HOME */
+
+  .mv-home {
+    padding: 12px;
+  }
+
+  .mv-home-card {
+    min-height: 620px;
+    padding: 25px 20px;
+    border-radius: 22px;
+  }
+
+  .mv-logo {
+    width: 145px;
+    height: 145px;
+    margin-bottom: 8px;
+  }
+
+  .mv-home-card h1 {
+    font-size: 26px;
+    margin-bottom: 20px;
+  }
+
+  .mv-doctor-image {
+    height: 205px;
+    margin-bottom: 12px;
+  }
+
+  .mv-home-card h2 {
+    font-size: 17px;
+    margin-bottom: 22px;
+  }
+
+  /* SIGNUP */
+
+  .signup-page {
+    padding: 12px;
+  }
+
+  .signup-card {
+    min-height: 580px;
+    padding: 55px 20px 28px;
+  }
+
+  .signup-card h2 {
+    font-size: 21px;
+  }
+
+  /* OTP */
+
+  .verification-page {
+    padding: 15px;
+  }
+
+  .verification-card {
+    min-height: 480px;
+    padding: 75px 23px 32px;
+    border-radius: 19px;
+  }
+
+  .verification-back {
+    top: 20px;
+    left: 18px;
+  }
+
+  .verification-icon {
+    width: 62px;
+    height: 62px;
+  }
+
+  .verification-card h2 {
+    font-size: 22px;
+  }
+
+  .verification-description {
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  .otp-boxes {
+    gap: 8px;
+  }
+
+  .otp-boxes input {
+    height: 49px;
+    font-size: 20px;
+  }
+
+  .verification-submit {
+    height: 48px;
+  }
+
+  /* HEALTH PROFILE */
+
+  .health-profile-page {
+    padding: 15px 12px;
+    align-items: flex-start;
+  }
+
+  .health-profile-card {
+    padding: 65px 22px 28px;
+    border-radius: 19px;
+  }
+
+  .health-brand {
+    margin-bottom: 23px;
+  }
+
+  .health-profile-heading h2 {
+    font-size: 22px;
+  }
+
+  .health-profile-form {
+    gap: 16px;
+  }
+
+  .patient-photo-section {
+    padding: 17px;
+  }
+
+  .health-form-group input,
+  .health-form-group select {
+    min-height: 47px;
+  }
+
+  .allergy-options {
+    gap: 22px;
+  }
+}
+
+
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
+
+@media (max-width: 360px) {
+
+  .verification-card {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+
+  .otp-boxes {
+    gap: 6px;
+  }
+
+  .otp-boxes input {
+    height: 45px;
+    font-size: 18px;
+  }
+
+  .health-profile-card {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+
+  .health-brand-text h1 {
+    font-size: 19px;
+  }
+}
