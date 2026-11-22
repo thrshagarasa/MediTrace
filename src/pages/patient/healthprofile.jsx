@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import logo from "../../assets/medivault-logo.png";
 import "../../App.css";
 
 function HealthProfile() {
@@ -15,13 +16,14 @@ function HealthProfile() {
   );
 
   const [formData, setFormData] = useState({
-    fullName: savedProfile.fullName || savedSignup.fullName || "Ananya Sharma",
+    fullName: savedProfile.fullName || savedSignup.fullName || "Arun Kumar",
     dateOfBirth: savedProfile.dateOfBirth || "2002-05-14",
     gender: savedProfile.gender || "Female",
     bloodGroup: savedProfile.bloodGroup || "O+",
     hasAllergies: savedProfile.hasAllergies || "Yes",
     allergies: savedProfile.allergies || "Penicillin - skin rash",
-    emergencyContact: savedProfile.emergencyContact || "9876543210",
+    emergencyContact:
+      savedProfile.emergencyContact || savedSignup.mobile || "9876543210",
   });
 
   const [photo, setPhoto] = useState(
@@ -89,6 +91,7 @@ function HealthProfile() {
   const removePhoto = () => {
     setPhoto("");
     sessionStorage.removeItem("patientPhoto");
+    localStorage.removeItem("patientPhoto");
 
     const photoInput = document.getElementById("patientPhoto");
 
@@ -147,28 +150,37 @@ function HealthProfile() {
         "patientHealthProfile",
         JSON.stringify(formData)
       );
+
       localStorage.setItem(
         "patientHealthProfile",
         JSON.stringify(formData)
       );
 
-      // Update logged in patient name
+      // Update logged-in patient name
       try {
-        const currentPatient = JSON.parse(localStorage.getItem("loggedInPatient") || "{}");
+        const currentPatient = JSON.parse(
+          localStorage.getItem("loggedInPatient") || "{}"
+        );
+
         if (currentPatient.patientId) {
           currentPatient.fullName = formData.fullName;
-          localStorage.setItem("loggedInPatient", JSON.stringify(currentPatient));
+          localStorage.setItem(
+            "loggedInPatient",
+            JSON.stringify(currentPatient)
+          );
         }
       } catch {
         // Safe to ignore
       }
 
+      // Save patient photo
       if (photo) {
         sessionStorage.setItem("patientPhoto", photo);
+
         try {
           localStorage.setItem("patientPhoto", photo);
         } catch {
-          // If local storage quota exceeded with big photo, sessionStorage still has it
+          // Session storage remains available if local storage is full
         }
       } else {
         sessionStorage.removeItem("patientPhoto");
@@ -176,8 +188,6 @@ function HealthProfile() {
       }
 
       setError("");
-
-      // Navigate to Add Medical Records
       navigate("/patient/uploadrecords");
     } catch {
       setError(
@@ -195,53 +205,17 @@ function HealthProfile() {
           type="button"
           className="health-profile-back"
           onClick={() => navigate("/patient/otp")}
-          aria-label="Go back"
         >
-          &#8592;
+          ← Back
         </button>
 
-        {/* MediVault Branding */}
+        {/* MediVault Logo */}
         <div className="health-brand">
-          <div className="health-brand-icon">
-            <svg
-              viewBox="0 0 48 48"
-              width="38"
-              height="38"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect
-                x="4"
-                y="4"
-                width="40"
-                height="40"
-                rx="12"
-                fill="#2168C9"
-              />
-
-              <path
-                d="M24 12V36M12 24H36"
-                stroke="white"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-
-              <path
-                d="M12 34L18 28L23 32L34 20"
-                stroke="#BFE1FF"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-
-          <div className="health-brand-text">
-            <h1>
-              MediVault <span>360</span>
-            </h1>
-            <p>YOUR HEALTH. YOUR RECORDS.</p>
-          </div>
+          <img
+            src={logo}
+            alt="MediVault 360 Logo"
+            className="health-brand-logo"
+          />
         </div>
 
         {/* Heading */}
@@ -259,6 +233,7 @@ function HealthProfile() {
 
         {/* Patient Photo */}
         <div className="patient-photo-section">
+
           <div className="patient-photo-preview">
             {photo ? (
               <img src={photo} alt="Patient profile" />
@@ -288,7 +263,7 @@ function HealthProfile() {
             <input
               id="patientPhoto"
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp"
               onChange={handlePhotoUpload}
               hidden
             />
@@ -427,7 +402,7 @@ function HealthProfile() {
             </div>
           </div>
 
-          {/* Allergy Description */}
+          {/* Allergy Description - Only when Yes */}
           {formData.hasAllergies === "Yes" && (
             <div className="health-form-group allergy-description">
               <label htmlFor="allergies">
@@ -486,12 +461,10 @@ function HealthProfile() {
             type="submit"
             className="health-profile-submit"
           >
-            Save & Continue
-            <span>&#8594;</span>
+            Save & Continue <span>→</span>
           </button>
 
         </form>
-
       </section>
     </main>
   );

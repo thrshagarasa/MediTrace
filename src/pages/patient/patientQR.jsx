@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { QRCodeCanvas } from "qrcode.react";
@@ -6,37 +7,37 @@ import "../../App.css";
 function PatientQR() {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
 
-  // Retrieve logged-in patient details
+  // Retrieve patient information
   let patient = null;
-  try {
-    patient = JSON.parse(localStorage.getItem("loggedInPatient") || "null");
-  } catch (error) {
-    console.error("Unable to read patient details:", error);
-  }
-
-  // Retrieve health profile details
   let healthProfile = {};
+
   try {
+    patient = JSON.parse(
+      localStorage.getItem("loggedInPatient") || "null"
+    );
+
     healthProfile = JSON.parse(
       localStorage.getItem("patientHealthProfile") ||
       sessionStorage.getItem("patientHealthProfile") ||
       "{}"
     );
-  } catch (error) {
-    console.error("Unable to read health profile details:", error);
+  } catch (err) {
+    console.error("Unable to read patient information:", err);
   }
 
-  // Allow generating a quick demo patient if none exists
+  // Demo patient
   const handleLoadDemoPatient = () => {
     const demoPatient = {
-      patientId: `MV360-${Date.now().toString().slice(-6)}-9021`,
-      fullName: "Ananya Sharma",
+      patientId: "MV360-1795341540126-1901",
+      fullName: "Arun Kumar",
       mobile: "9876543210",
-      email: "ananya.sharma@example.com",
+      email: "arun@example.com",
     };
+
     const demoProfile = {
-      fullName: "Ananya Sharma",
+      fullName: "Arun Kumar",
       dateOfBirth: "2002-05-14",
       gender: "Female",
       bloodGroup: "O+",
@@ -45,21 +46,34 @@ function PatientQR() {
       emergencyContact: "9876543210",
     };
 
-    localStorage.setItem("loggedInPatient", JSON.stringify(demoPatient));
-    localStorage.setItem("patientHealthProfile", JSON.stringify(demoProfile));
-    sessionStorage.setItem("patientHealthProfile", JSON.stringify(demoProfile));
+    localStorage.setItem(
+      "loggedInPatient",
+      JSON.stringify(demoPatient)
+    );
+
+    localStorage.setItem(
+      "patientHealthProfile",
+      JSON.stringify(demoProfile)
+    );
+
+    sessionStorage.setItem(
+      "patientHealthProfile",
+      JSON.stringify(demoProfile)
+    );
+
     window.location.reload();
   };
 
+  // No patient found
   if (!patient || !patient.patientId) {
     return (
       <main className="patient-qr-page">
-        <div className="patient-qr-card">
-          <div className="qr-empty-icon">🪪</div>
+        <section className="patient-qr-card qr-empty-card">
           <h2>No Patient Record Found</h2>
-          <p className="qr-subtitle">
-            Please register or log in first to generate your unique MediVault 360
-            QR health passport.
+
+          <p>
+            Please register or log in first to generate your
+            MediVault 360 Patient QR Code.
           </p>
 
           <button
@@ -67,150 +81,240 @@ function PatientQR() {
             className="qr-primary-btn"
             onClick={() => navigate("/patient/signup")}
           >
-            Create New Account
+            Create Patient Account
           </button>
 
           <button
             type="button"
             className="qr-secondary-btn"
             onClick={handleLoadDemoPatient}
-            style={{ marginTop: "12px" }}
           >
             Load Demo Patient
           </button>
-        </div>
+        </section>
       </main>
     );
   }
 
-  // Generate universal web URL for the QR code
-  // Any smartphone camera or scanner opening this link will display the full patient card
-  const origin = window.location.origin;
-  const qrUrl = `${origin}/patient/card?id=${encodeURIComponent(
-    patient.patientId
-  )}&name=${encodeURIComponent(
-    healthProfile.fullName || patient.fullName || "Patient"
-  )}&blood=${encodeURIComponent(
-    healthProfile.bloodGroup || "O+"
-  )}&dob=${encodeURIComponent(
-    healthProfile.dateOfBirth || "2002-05-14"
-  )}&gender=${encodeURIComponent(
-    healthProfile.gender || "Female"
-  )}&emergency=${encodeURIComponent(
-    healthProfile.emergencyContact || patient.mobile || "9876543210"
-  )}&allergies=${encodeURIComponent(
+  // Patient details
+  const patientName =
+    healthProfile.fullName ||
+    patient.fullName ||
+    "Registered Patient";
+
+  const patientId = patient.patientId;
+
+  const bloodGroup =
+    healthProfile.bloodGroup || "Not provided";
+
+  const emergencyContact =
+    healthProfile.emergencyContact ||
+    patient.mobile ||
+    "Not provided";
+
+  const allergies =
     healthProfile.hasAllergies === "Yes"
-      ? healthProfile.allergies || "Penicillin - skin rash"
-      : "None reported"
-  )}`;
+      ? healthProfile.allergies || "Allergy details not provided"
+      : healthProfile.hasAllergies === "No"
+        ? "None reported"
+        : "Not provided";
 
-  // Download QR code canvas as PNG
+  // QR code destination
+  const qrUrl = `${window.location.origin}/patient/card?id=${encodeURIComponent(
+    patientId
+  )}&name=${encodeURIComponent(patientName)}&blood=${encodeURIComponent(
+    bloodGroup
+  )}&dob=${encodeURIComponent(
+    healthProfile.dateOfBirth || ""
+  )}&gender=${encodeURIComponent(
+    healthProfile.gender || ""
+  )}&emergency=${encodeURIComponent(
+    emergencyContact
+  )}&allergies=${encodeURIComponent(allergies)}`;
+
+  // Download QR code
   const downloadQR = () => {
-    const canvas = document.querySelector("#patient-qr-code");
-    if (!canvas) return;
+    const canvas = document.getElementById("patient-qr-code");
 
-    const image = canvas.toDataURL("image/png");
+    if (!canvas) {
+      setError("Unable to download QR code. Please try again.");
+      return;
+    }
+
     const link = document.createElement("a");
-    link.href = image;
-    link.download = `MediVault-${patient.patientId}-QR.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.download = `MediVault-${patientId}-QR.png`;
     link.click();
+
+    setError("");
   };
 
-  // Copy shareable medical card link
-  const copyLink = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(qrUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+  // Share QR link
+  const shareQR = async () => {
+    setError("");
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "MediVault 360 Patient Health Passport",
+          text: `Patient QR Health Passport for ${patientName}`,
+          url: qrUrl,
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(qrUrl);
+        setCopied(true);
+
+        window.setTimeout(() => {
+          setCopied(false);
+        }, 2500);
+      } else {
+        setError("Sharing is not supported in this browser.");
+      }
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        setError("Unable to share the link. Please try again.");
+      }
     }
   };
 
   return (
     <main className="patient-qr-page">
-      <div className="patient-qr-card">
-        {/* Header */}
-        <div className="qr-card-header">
-          <span className="qr-badge">Digital Health Passport</span>
-          <h2>Your Patient QR Code</h2>
-          <p className="qr-subtitle">
-            Scan with any smartphone camera or MediVault Doctor Scanner to view
-            verified medical records & emergency info.
-          </p>
+      <section className="patient-qr-card">
+
+        {/* Page Header */}
+        <div className="qr-mobile-header">
+          <button
+            type="button"
+            className="qr-top-back"
+            onClick={() => navigate("/patient/uploadrecords")}
+            aria-label="Go back"
+          >
+            ←
+          </button>
+
+          <h2>Your QR Code</h2>
+
+          <span className="qr-header-space"></span>
         </div>
 
-        {/* QR Code Graphic Box */}
+        {/* Plain QR Code - No Logo Inside */}
         <div className="qr-code-container">
           <QRCodeCanvas
             id="patient-qr-code"
             value={qrUrl}
-            size={230}
+            size={240}
             level="H"
             includeMargin={true}
           />
         </div>
 
-        {/* Patient Credentials */}
-        <div className="qr-patient-meta">
-          <span className="qr-patient-label">PATIENT IDENTIFIER</span>
-          <h3 className="qr-patient-id">{patient.patientId}</h3>
-          <p className="qr-patient-name">
-            {healthProfile.fullName || patient.fullName || "Registered Patient"}
-          </p>
-          <div className="qr-vital-tag">
-            <span>Blood Group: <strong>{healthProfile.bloodGroup || "O+"}</strong></span>
-            <span>•</span>
-            <span>Emergency: <strong>{healthProfile.emergencyContact || patient.mobile || "9876543210"}</strong></span>
+        {/* Patient Information Card */}
+        <div className="qr-patient-profile">
+
+          <div className="qr-avatar">
+            <svg
+              viewBox="0 0 24 24"
+              width="35"
+              height="35"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+            </svg>
+          </div>
+
+          <div className="qr-profile-details">
+            <span className="qr-patient-label">PATIENT</span>
+
+            <h3>{patientName}</h3>
+
+            <p>{patientId}</p>
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="qr-actions-stack">
-          {/* Download QR Button */}
-          <button
-            type="button"
-            className="qr-primary-btn"
-            onClick={downloadQR}
-          >
-            ⬇️ Download QR Code (PNG)
-          </button>
+        {/* Blood Group and Emergency Contact */}
+        <div className="qr-health-details">
 
-          {/* Direct Preview of Scanned Card */}
-          <button
-            type="button"
-            className="qr-action-btn"
-            onClick={() => navigate(`/patient/card?id=${encodeURIComponent(patient.patientId)}`)}
-          >
-            📱 Test / Open Scanned Medical Card
-          </button>
+          <div className="qr-health-item">
+            <div className="qr-health-icon blood-icon">
+              ♥
+            </div>
 
-          {/* Open Doctor Scanner */}
-          <button
-            type="button"
-            className="qr-action-btn"
-            onClick={() => navigate("/doctor/scanner")}
-          >
-            📷 Open Doctor QR Scanner
-          </button>
+            <div>
+              <span>Blood Group</span>
+              <strong>{bloodGroup}</strong>
+            </div>
+          </div>
 
-          {/* Copy Link */}
-          <button
-            type="button"
-            className="qr-secondary-btn"
-            onClick={copyLink}
-          >
-            {copied ? "✓ Medical Link Copied!" : "📋 Copy Shareable Health Link"}
-          </button>
+          <div className="qr-health-divider"></div>
+
+          <div className="qr-health-item">
+            <div className="qr-health-icon phone-icon">
+              ☎
+            </div>
+
+            <div>
+              <span>Emergency Contact</span>
+              <strong>{emergencyContact}</strong>
+            </div>
+          </div>
         </div>
 
-        {/* Back Button */}
+        {/* Scan Information */}
+        <div className="qr-instruction">
+          <span className="qr-security-icon">✓</span>
+
+          <p>
+            Scan this QR with a MediVault Doctor Scanner to
+            securely access your medical history.
+          </p>
+        </div>
+
+        {/* Download and Share */}
+        <div className="qr-mobile-actions">
+
+          <button
+            type="button"
+            className="qr-download-btn"
+            onClick={downloadQR}
+          >
+            <span>↓</span>
+            Download
+          </button>
+
+          <button
+            type="button"
+            className="qr-share-btn"
+            onClick={shareQR}
+          >
+            <span>↗</span>
+            {copied ? "Copied!" : "Share"}
+          </button>
+
+        </div>
+
+        {error && (
+          <p className="qr-copy-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {/* Back to Medical Records */}
         <button
           type="button"
           className="qr-back-button"
           onClick={() => navigate("/patient/uploadrecords")}
         >
-          &#8592; Back to Medical Records
+          <span>←</span>
+          Back to Medical Records
         </button>
-      </div>
+
+      </section>
     </main>
   );
 }

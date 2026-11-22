@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import logo from "../../assets/medivault-logo.png";
 import "../../App.css";
 
 function OTPVerification() {
@@ -29,6 +30,14 @@ function OTPVerification() {
     if (e.key === "Backspace" && !otp[index] && index > 0) {
       document.getElementById(`otp-${index - 1}`)?.focus();
     }
+
+    if (e.key === "ArrowLeft" && index > 0) {
+      document.getElementById(`otp-${index - 1}`)?.focus();
+    }
+
+    if (e.key === "ArrowRight" && index < 5) {
+      document.getElementById(`otp-${index + 1}`)?.focus();
+    }
   };
 
   const handlePaste = (e) => {
@@ -48,12 +57,12 @@ function OTPVerification() {
 
     setOtp(updatedOtp);
     setError("");
+    setMessage("");
 
     const nextIndex = Math.min(pastedValue.length, 5);
     document.getElementById(`otp-${nextIndex}`)?.focus();
   };
 
-  // Verify OTP and create patient ID
   const handleVerify = (e) => {
     e.preventDefault();
 
@@ -78,12 +87,10 @@ function OTPVerification() {
       return;
     }
 
-    // Create a unique Patient ID
     const patientId = `MV360-${Date.now()}-${Math.floor(
       1000 + Math.random() * 9000
     )}`;
 
-    // Save logged-in patient details
     const loggedInPatient = {
       patientId,
       fullName: signupData.fullName,
@@ -96,7 +103,6 @@ function OTPVerification() {
       JSON.stringify(loggedInPatient)
     );
 
-    // Save verification status
     sessionStorage.setItem("patientVerified", "true");
 
     setError("");
@@ -115,39 +121,39 @@ function OTPVerification() {
     <main className="verification-page">
       <section className="verification-card">
 
+        {/* Back Button */}
         <button
           type="button"
           className="verification-back"
           onClick={() => navigate("/patient/signup")}
           aria-label="Go back to signup"
         >
-          &#8592;
+          ← Back
         </button>
 
+        {/* MediVault Logo */}
         <div className="verification-logo">
-          <div className="verification-icon">
-            <svg
-              viewBox="0 0 24 24"
-              width="34"
-              height="34"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="3" y="5" width="18" height="14" rx="1" />
-              <path d="m3 7 9 6 9-6" />
-            </svg>
-          </div>
+          <img
+            src={logo}
+            alt="MediVault 360 Logo"
+            className="verification-brand-logo"
+          />
         </div>
 
-        <h2>Verify Your Account</h2>
+        {/* Heading */}
+        <div className="verification-heading">
+          <div className="verification-icon">
+            <span>✉</span>
+          </div>
 
-        <p className="verification-description">
-          Enter the 6-digit verification code to continue.
-        </p>
+          <h2>Verify Your Account</h2>
 
+          <p>
+            Enter the 6-digit verification code to continue.
+          </p>
+        </div>
+
+        {/* OTP Form */}
         <form
           className="verification-form"
           onSubmit={handleVerify}
@@ -178,7 +184,7 @@ function OTPVerification() {
           </div>
 
           {error && (
-            <p className="verification-error">
+            <p className="verification-error" role="alert">
               {error}
             </p>
           )}
@@ -193,10 +199,11 @@ function OTPVerification() {
             type="submit"
             className="verification-submit"
           >
-            Verify Account
+            Verify Account <span>→</span>
           </button>
         </form>
 
+        {/* Resend OTP */}
         <div className="verification-resend">
           <span>Didn't receive the code?</span>
 
@@ -208,9 +215,7 @@ function OTPVerification() {
           </button>
         </div>
 
-        <p className="verification-message">
-          Demo OTP: 123456
-        </p>
+      
 
       </section>
     </main>
