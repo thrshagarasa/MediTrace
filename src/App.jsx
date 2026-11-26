@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-// Home Page
 import Home from "./pages/home";
 
 // Patient Pages
