@@ -9,6 +9,7 @@ function Home() {
 
   return (
     <main className="mv-home">
+
       {/* Background decorations */}
       <div className="mv-home-wave mv-home-wave-top"></div>
       <div className="mv-home-wave mv-home-wave-bottom"></div>
@@ -96,7 +97,7 @@ function Home() {
           <button
             type="button"
             className="mv-home-portal-btn mv-home-doctor-btn"
-            onClick={() => navigate("/doctor/scanner")}
+            onClick={() => navigate("/doctor/login")}
           >
             <svg
               className="mv-home-btn-icon"

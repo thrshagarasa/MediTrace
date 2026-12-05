@@ -14,7 +14,7 @@ const db = new sqlite3.Database(dbPath, (err) => {
 
 db.serialize(() => {
 
-    // 1. Patients
+    // 1. PATIENTS TABLE
     db.run(`
         CREATE TABLE IF NOT EXISTS patients (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -28,7 +28,7 @@ db.serialize(() => {
         )
     `);
 
-    // 2. Doctors
+    // 2. DOCTORS TABLE
     db.run(`
         CREATE TABLE IF NOT EXISTS doctors (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -40,7 +40,7 @@ db.serialize(() => {
         )
     `);
 
-    // 3. Patient health profiles
+    // 3. PATIENT HEALTH PROFILES
     db.run(`
         CREATE TABLE IF NOT EXISTS health_profiles (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,7 +55,7 @@ db.serialize(() => {
         )
     `);
 
-    // 4. Medical records
+    // 4. MEDICAL RECORDS
     db.run(`
         CREATE TABLE IF NOT EXISTS medical_records (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -72,7 +72,7 @@ db.serialize(() => {
         )
     `);
 
-    // 5. OTP verification
+    // 5. OTP VERIFICATION
     db.run(`
         CREATE TABLE IF NOT EXISTS otp_verifications (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -84,7 +84,7 @@ db.serialize(() => {
         )
     `);
 
-    // 6. QR tokens
+    // 6. QR TOKENS
     db.run(`
         CREATE TABLE IF NOT EXISTS qr_tokens (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -95,7 +95,7 @@ db.serialize(() => {
         )
     `);
 
-    // 7. Access requests
+    // 7. ACCESS REQUESTS
     db.run(`
         CREATE TABLE IF NOT EXISTS access_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -108,7 +108,7 @@ db.serialize(() => {
         )
     `);
 
-    // 8. Access permissions
+    // 8. ACCESS PERMISSIONS
     db.run(`
         CREATE TABLE IF NOT EXISTS access_permissions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -119,5 +119,66 @@ db.serialize(() => {
         )
     `);
 
+    // 9. ADD MEDICAL REGISTRATION ID TO EXISTING DOCTORS TABLE
+    db.all("PRAGMA table_info(doctors)", (err, columns) => {
+
+        if (err) {
+            console.error("Doctor table check failed:", err.message);
+            return;
+        }
+
+        const hasMedicalId = columns.some(
+            column => column.name === "medical_id"
+        );
+
+        const createMedicalIdIndex = () => {
+
+            db.run(`
+                CREATE UNIQUE INDEX IF NOT EXISTS
+                idx_doctors_medical_id
+                ON doctors(medical_id)
+            `, (indexErr) => {
+
+                if (indexErr) {
+                    console.error(
+                        "Medical ID index creation failed:",
+                        indexErr.message
+                    );
+                    return;
+                }
+
+                console.log("Medical Registration ID is ready!");
+            });
+        };
+
+        if (hasMedicalId) {
+
+            console.log("Medical ID column already exists.");
+
+            createMedicalIdIndex();
+
+        } else {
+
+            db.run(
+                "ALTER TABLE doctors ADD COLUMN medical_id TEXT",
+                (alterErr) => {
+
+                    if (alterErr) {
+                        console.error(
+                            "Medical ID column addition failed:",
+                            alterErr.message
+                        );
+                        return;
+                    }
+
+                    console.log("Medical ID column added successfully.");
+
+                    createMedicalIdIndex();
+                }
+            );
+        }
+    });
+
 });
+
 module.exports = db;

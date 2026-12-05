@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+// Home
 import Home from "./pages/home";
 
 // Patient Pages
@@ -10,45 +11,85 @@ import HealthProfile from "./pages/patient/healthprofile";
 import UploadRecords from "./pages/patient/uploadrecords";
 import PatientQR from "./pages/patient/patientQR";
 import PatientCard from "./pages/patient/patientCard";
+import AccessRequests from "./pages/patient/accessrequests";
 
 // Doctor Pages
+import DoctorLogin from "./pages/doctor/login";
 import DoctorQRScanner from "./pages/doctor/QRscanner";
+import DoctorDashboard from "./pages/doctor/dashboard";
+
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Screen 1 - App Home */}
+
+        {/* Home */}
         <Route path="/" element={<Home />} />
 
-        {/* Screen 2 - Patient Signup */}
+        {/* Patient Routes */}
         <Route path="/patient/signup" element={<Signup />} />
 
-        {/* Patient Login */}
         <Route path="/patient/login" element={<PatientLogin />} />
 
-        {/* Screen 3 - OTP Verification */}
-        <Route path="/patient/otp" element={<OTPVerification />} />
+        <Route
+          path="/patient/verify-otp"
+          element={<OTPVerification />}
+        />
 
-        {/* Screen 4 - Patient Health Profile */}
-        <Route path="/patient/healthprofile" element={<HealthProfile />} />
+        <Route
+          path="/patient/healthprofile"
+          element={<HealthProfile />}
+        />
 
-        {/* Screen 5 - Add Medical Records */}
-        <Route path="/patient/uploadrecords" element={<UploadRecords />} />
+        <Route
+          path="/patient/uploadrecords"
+          element={<UploadRecords />}
+        />
 
-        {/* Screen 6 - Patient QR Code */}
-        <Route path="/patient/qr" element={<PatientQR />} />
+        <Route
+          path="/patient/qr"
+          element={<PatientQR />}
+        />
 
-        {/* Screen 7 - Scanned Patient Medical Card (opened when QR is scanned) */}
-        <Route path="/patient/card" element={<PatientCard />} />
-        <Route path="/patient/view/:patientId" element={<PatientCard />} />
+        <Route
+          path="/patient/card"
+          element={<PatientCard />}
+        />
 
-        {/* Doctor QR Scanner */}
-        <Route path="/doctor/scanner" element={<DoctorQRScanner />} />
-        <Route path="/doctor/scan" element={<DoctorQRScanner />} />
+        {/* Patient Access Approval */}
+        <Route
+          path="/patient/access-requests"
+          element={<AccessRequests />}
+        />
 
-        {/* Fallback route */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Doctor Routes */}
+        <Route
+          path="/doctor/login"
+          element={<DoctorLogin />}
+        />
+
+        <Route
+          path="/doctor/dashboard"
+          element={<DoctorDashboard />}
+        />
+
+        <Route
+          path="/doctor/scanner"
+          element={<DoctorQRScanner />}
+        />
+
+        <Route
+          path="/doctor/scan"
+          element={<DoctorQRScanner />}
+        />
+
+        {/* Default Route */}
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+
       </Routes>
     </BrowserRouter>
   );
