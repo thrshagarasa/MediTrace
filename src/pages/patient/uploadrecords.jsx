@@ -1,10 +1,9 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "../../assets/medivault-logo.png";
 import "../../App.css";
 
-const STORAGE_KEY = "medivaultMedicalRecords";
+const API_URL = "http://localhost:5000/api/records";
 
 function UploadRecords() {
   const navigate = useNavigate();
@@ -16,24 +15,81 @@ function UploadRecords() {
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
 
-  const [records, setRecords] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    } catch {
-      return [];
-    }
-  });
+  const [patientName, setPatientName] = useState("");
+  const [doctorName, setDoctorName] = useState("");
+
+  const [records, setRecords] = useState([]);
 
   const [error, setError] = useState("");
+  const [extracting, setExtracting] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  // Handle document selection
-  const handleFileChange = (e) => {
-    const selectedFile = e.target.files?.[0];
+  const token = localStorage.getItem("patientToken");
 
-    if (!selectedFile) {
-      setFile(null);
+  // Convert extracted date into YYYY-MM-DD
+  const formatDate = (value) => {
+    if (!value) return "";
+
+    const match = value.match(
+      /^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/
+    );
+
+    if (match) {
+      const months = {
+        Jan: "01", Feb: "02", Mar: "03",
+        Apr: "04", May: "05", Jun: "06",
+        Jul: "07", Aug: "08", Sep: "09",
+        Oct: "10", Nov: "11", Dec: "12",
+      };
+
+      const month = months[
+        match[2].charAt(0).toUpperCase() +
+        match[2].slice(1).toLowerCase()
+      ];
+
+      if (month) {
+        return `${match[3]}-${month}-${match[1].padStart(2, "0")}`;
+      }
+    }
+
+    return value;
+  };
+
+  // Load saved records from backend
+  const loadRecords = async () => {
+    if (!token) {
+      setError("Login session not found. Please log in again.");
       return;
     }
+
+    try {
+      const response = await fetch(API_URL, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to load records.");
+      }
+
+      setRecords(data);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  useEffect(() => {
+    loadRecords();
+  }, []);
+
+  // Extract information after selecting a document
+  const handleFileChange = async (e) => {
+    const selectedFile = e.target.files?.[0];
+
+    if (!selectedFile) return;
 
     const allowedTypes = [
       "application/pdf",
@@ -42,56 +98,119 @@ function UploadRecords() {
     ];
 
     if (!allowedTypes.includes(selectedFile.type)) {
-      setError("Please upload only PDF, JPG, JPEG or PNG files.");
+      setError("Please upload only PDF, JPG or PNG files.");
       e.target.value = "";
-      setFile(null);
       return;
     }
 
     if (selectedFile.size > 5 * 1024 * 1024) {
       setError("File size must be less than 5 MB.");
       e.target.value = "";
-      setFile(null);
       return;
     }
 
-    setError("");
+    if (!token) {
+      setError("Login session not found. Please log in again.");
+      return;
+    }
+
     setFile(selectedFile);
-  };
+    setError("");
+    setExtracting(true);
 
-  // Save records to browser storage
-  const saveRecords = (updatedRecords) => {
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(updatedRecords)
+      const response = await fetch(
+        `${API_URL}/extract`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        }
       );
 
-      setRecords(updatedRecords);
-      return true;
-    } catch {
-      setError(
-        "Browser storage is full. Try a smaller file or remove an existing record."
-      );
-      return false;
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Document extraction failed."
+        );
+      }
+
+      const details = data.details || {};
+
+      // Automatically fill extracted information
+      if (details.hospital) {
+        setHospital(details.hospital);
+      }
+
+      if (details.department) {
+        setDepartment(details.department);
+      }
+
+      if (details.recordDate) {
+        setRecordDate(formatDate(details.recordDate));
+      }
+
+      if (details.patientName) {
+        setPatientName(details.patientName);
+      }
+
+      if (details.doctorName) {
+        setDoctorName(details.doctorName);
+      }
+
+      if (details.recordType) {
+        const validTypes = [
+          "Prescription",
+          "Lab Report",
+          "Scan / Imaging Report",
+          "Surgery / Hospital Summary",
+          "Discharge Summary",
+          "Other",
+        ];
+
+        const matchedType = validTypes.find(
+          (type) =>
+            type.toLowerCase() ===
+            details.recordType.toLowerCase()
+        );
+
+        if (matchedType) {
+          setRecordType(matchedType);
+        }
+      }
+
+      if (
+        details.hospital ||
+        details.department ||
+        details.recordDate ||
+        details.patientName ||
+        details.doctorName
+      ) {
+        alert("Document information extracted successfully! Please verify the details.");
+      } else {
+        alert("Document uploaded for extraction, but no matching details were identified. Please enter them manually.");
+      }
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setExtracting(false);
     }
   };
 
-  // Add a new medical record
+  // Save medical record to backend
   const handleSave = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (
-      !recordType ||
-      !hospital.trim() ||
-      !department ||
-      !recordDate ||
-      !file
-    ) {
-      setError(
-        "Please complete all required fields and select a document."
-      );
+    if (!recordType || !hospital.trim() || !department || !recordDate || !file) {
+      setError("Please complete all required fields and select a document.");
       return;
     }
 
@@ -100,37 +219,41 @@ function UploadRecords() {
       return;
     }
 
+    if (!token) {
+      setError("Login session not found. Please log in again.");
+      return;
+    }
+
+    setSaving(true);
+
     try {
-      const fileData = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
+      const formData = new FormData();
 
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () =>
-          reject(new Error("Unable to read the file."));
+      formData.append("recordType", recordType);
+      formData.append("hospital", hospital.trim());
+      formData.append("department", department);
+      formData.append("recordDate", recordDate);
+      formData.append("description", description.trim());
+      formData.append("file", file);
 
-        reader.readAsDataURL(file);
-      });
+      const response = await fetch(
+        `${API_URL}/upload`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        }
+      );
 
-      const newRecord = {
-        id: Date.now(),
-        recordType,
-        hospital: hospital.trim(),
-        department,
-        recordDate,
-        description: description.trim(),
-        fileName: file.name,
-        fileType: file.type,
-        fileSize: file.size,
-        fileData,
-      };
+      const data = await response.json();
 
-      const updatedRecords = [...records, newRecord];
-
-      if (!saveRecords(updatedRecords)) {
-        return;
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to save medical record.");
       }
 
-      alert("Medical record added successfully!");
+      alert(`Medical record saved successfully! Record ID: ${data.recordId}`);
 
       setRecordType("");
       setHospital("");
@@ -138,28 +261,52 @@ function UploadRecords() {
       setRecordDate("");
       setDescription("");
       setFile(null);
+      setPatientName("");
+      setDoctorName("");
 
-      e.target.reset();
-    } catch {
-      setError(
-        "Unable to process the selected document. Please try again."
-      );
+      const input = document.getElementById("medical-upload-input");
+
+      if (input) input.value = "";
+
+      await loadRecords();
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
-  // Remove an existing record
-  const handleRemoveRecord = (id) => {
+  // Remove saved record
+  const handleRemoveRecord = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to remove this medical record?"
     );
 
     if (!confirmed) return;
 
-    const updatedRecords = records.filter(
-      (record) => record.id !== id
-    );
+    try {
+      const response = await fetch(
+        `${API_URL}/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-    saveRecords(updatedRecords);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to remove record.");
+      }
+
+      await loadRecords();
+
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   // Remove selected file
@@ -168,12 +315,10 @@ function UploadRecords() {
 
     const input = document.getElementById("medical-upload-input");
 
-    if (input) {
-      input.value = "";
-    }
+    if (input) input.value = "";
   };
 
-  // Continue to patient QR page
+  // Continue to QR page
   const handleContinue = () => {
     navigate("/patient/qr");
   };
@@ -182,7 +327,6 @@ function UploadRecords() {
     <main className="records-page">
       <section className="records-container">
 
-        {/* Back Button */}
         <button
           type="button"
           className="records-back-top"
@@ -191,7 +335,6 @@ function UploadRecords() {
           ← Back
         </button>
 
-        {/* Logo */}
         <div className="records-header">
           <img
             src={logo}
@@ -204,14 +347,12 @@ function UploadRecords() {
           </span>
         </div>
 
-        {/* Progress */}
         <div className="records-progress">
           <div className="progress-line completed"></div>
           <div className="progress-line active"></div>
           <div className="progress-line"></div>
         </div>
 
-        {/* Heading */}
         <div className="records-heading">
           <h1>Add Medical Records</h1>
 
@@ -221,7 +362,6 @@ function UploadRecords() {
           </p>
         </div>
 
-        {/* Medical Record Form */}
         <form onSubmit={handleSave}>
 
           <div className="records-section">
@@ -332,6 +472,28 @@ function UploadRecords() {
               </div>
 
             </div>
+
+            {/* Extracted patient and doctor information */}
+            {(patientName || doctorName) && (
+              <div className="records-grid">
+
+                {patientName && (
+                  <div className="records-field">
+                    <label>Extracted Patient Name</label>
+                    <input value={patientName} readOnly />
+                  </div>
+                )}
+
+                {doctorName && (
+                  <div className="records-field">
+                    <label>Extracted Doctor Name</label>
+                    <input value={doctorName} readOnly />
+                  </div>
+                )}
+
+              </div>
+            )}
+
           </div>
 
           {/* Document Upload */}
@@ -360,14 +522,21 @@ function UploadRecords() {
               />
             </label>
 
-            {/* Selected File */}
+            {extracting && (
+              <p>
+                Reading your medical document and extracting information...
+              </p>
+            )}
+
             {file && (
               <div className="selected-file">
+
                 <div className="selected-file-info">
                   <span className="selected-file-icon">📄</span>
 
                   <div>
                     <strong>{file.name}</strong>
+
                     <small>
                       {(file.size / 1024).toFixed(1)} KB
                     </small>
@@ -381,23 +550,24 @@ function UploadRecords() {
                 >
                   Remove
                 </button>
+
               </div>
             )}
+
           </div>
 
-          {/* Error Message */}
           {error && (
             <p className="records-error" role="alert">
               {error}
             </p>
           )}
 
-          {/* Add Record */}
           <button
             type="submit"
             className="add-record-btn"
+            disabled={extracting || saving}
           >
-            + Add Medical Record
+            {saving ? "Saving Record..." : "+ Add Medical Record"}
           </button>
 
         </form>
@@ -405,6 +575,7 @@ function UploadRecords() {
         {/* Saved Medical Records */}
         {records.length > 0 && (
           <div className="saved-records">
+
             <div className="saved-records-heading">
               <h3>Added Medical Records</h3>
               <span>{records.length}</span>
@@ -418,14 +589,14 @@ function UploadRecords() {
                 </div>
 
                 <div className="saved-record-details">
-                  <strong>{record.recordType}</strong>
+                  <strong>{record.record_type}</strong>
 
                   <p>
                     {record.hospital} · {record.department}
                   </p>
 
                   <small>
-                    {record.recordDate} · {record.fileName}
+                    {record.record_date} · {record.file_name}
                   </small>
 
                   {record.description && (
@@ -433,6 +604,7 @@ function UploadRecords() {
                       {record.description}
                     </p>
                   )}
+
                 </div>
 
                 <button
@@ -445,10 +617,11 @@ function UploadRecords() {
 
               </div>
             ))}
+
           </div>
         )}
 
-        {/* Navigation Buttons */}
+        {/* Navigation */}
         <div className="records-actions">
 
           <button
@@ -469,7 +642,6 @@ function UploadRecords() {
 
         </div>
 
-        {/* Footer */}
         <p className="records-footer">
           Your medical information should only be shared with authorized people.
         </p>

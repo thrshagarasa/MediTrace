@@ -7,30 +7,32 @@ import "../../App.css";
 function HealthProfile() {
   const navigate = useNavigate();
 
-  const savedSignup = JSON.parse(
-    sessionStorage.getItem("patientSignup") || "{}"
+  // Get registered patient details
+  const loggedInPatient = JSON.parse(
+    localStorage.getItem("loggedInPatient") || "{}"
   );
 
+  // Get previously saved profile, if available
   const savedProfile = JSON.parse(
-    sessionStorage.getItem("patientHealthProfile") || "{}"
+    localStorage.getItem("patientHealthProfile") || "{}"
   );
 
   const [formData, setFormData] = useState({
-    fullName: savedProfile.fullName || savedSignup.fullName || "Arun Kumar",
-    dateOfBirth: savedProfile.dateOfBirth || "2002-05-14",
-    gender: savedProfile.gender || "Female",
-    bloodGroup: savedProfile.bloodGroup || "O+",
-    hasAllergies: savedProfile.hasAllergies || "Yes",
-    allergies: savedProfile.allergies || "Penicillin - skin rash",
-    emergencyContact:
-      savedProfile.emergencyContact || savedSignup.mobile || "9876543210",
-  });
+  fullName: loggedInPatient.fullName || "",
+  dateOfBirth: "",
+  gender: "",
+  bloodGroup: "",
+  hasAllergies: "",
+  allergies: "",
+  emergencyContact: "",
+});
 
   const [photo, setPhoto] = useState(
     sessionStorage.getItem("patientPhoto") || ""
   );
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // Handle input changes
   const handleChange = (e) => {
@@ -61,8 +63,8 @@ function HealthProfile() {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please select a JPG, PNG or WEBP image.");
       e.target.value = "";
       return;
     }
@@ -100,9 +102,10 @@ function HealthProfile() {
     }
   };
 
-  // Save health profile and continue
-  const handleSubmit = (e) => {
+  // Save profile to backend
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     if (!formData.fullName.trim()) {
       setError("Please enter your full name.");
@@ -133,7 +136,7 @@ function HealthProfile() {
       formData.hasAllergies === "Yes" &&
       !formData.allergies.trim()
     ) {
-      setError("Please describe your known allergies.");
+      setError("Please describe your allergies.");
       return;
     }
 
@@ -145,54 +148,76 @@ function HealthProfile() {
       return;
     }
 
+    const token = localStorage.getItem("patientToken");
+
+    if (!token) {
+      setError("Login session not found. Please log in again.");
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      sessionStorage.setItem(
-        "patientHealthProfile",
-        JSON.stringify(formData)
+      const response = await fetch(
+        "http://localhost:5000/api/profile",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            dob: formData.dateOfBirth,
+            gender: formData.gender,
+            bloodGroup: formData.bloodGroup,
+            hasAllergies: formData.hasAllergies,
+            allergies: formData.allergies,
+            emergencyContact: formData.emergencyContact,
+          }),
+        }
       );
 
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to save health profile.");
+      }
+
+      // Save profile locally
       localStorage.setItem(
         "patientHealthProfile",
         JSON.stringify(formData)
       );
 
       // Update logged-in patient name
-      try {
-        const currentPatient = JSON.parse(
-          localStorage.getItem("loggedInPatient") || "{}"
-        );
+      const currentPatient = JSON.parse(
+        localStorage.getItem("loggedInPatient") || "{}"
+      );
 
-        if (currentPatient.patientId) {
-          currentPatient.fullName = formData.fullName;
-          localStorage.setItem(
-            "loggedInPatient",
-            JSON.stringify(currentPatient)
-          );
-        }
-      } catch {
-        // Safe to ignore
-      }
+      currentPatient.fullName = formData.fullName;
 
-      // Save patient photo
+      localStorage.setItem(
+        "loggedInPatient",
+        JSON.stringify(currentPatient)
+      );
+
+      // Save patient photo locally
       if (photo) {
         sessionStorage.setItem("patientPhoto", photo);
 
         try {
           localStorage.setItem("patientPhoto", photo);
         } catch {
-          // Session storage remains available if local storage is full
+          // Keep photo in session storage.
         }
-      } else {
-        sessionStorage.removeItem("patientPhoto");
-        localStorage.removeItem("patientPhoto");
       }
 
-      setError("");
       navigate("/patient/uploadrecords");
-    } catch {
-      setError(
-        "Unable to save your profile. Please choose a smaller photo."
-      );
+
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -209,7 +234,7 @@ function HealthProfile() {
           ← Back
         </button>
 
-        {/* MediVault Logo */}
+        {/* Logo */}
         <div className="health-brand">
           <img
             src={logo}
@@ -288,7 +313,7 @@ function HealthProfile() {
           onSubmit={handleSubmit}
         >
 
-          {/* Full Name */}
+          {/* Full Name - Automatically Filled */}
           <div className="health-form-group">
             <label htmlFor="fullName">
               Full Name <span>*</span>
@@ -298,9 +323,8 @@ function HealthProfile() {
               id="fullName"
               type="text"
               name="fullName"
-              placeholder="Enter your full name"
               value={formData.fullName}
-              onChange={handleChange}
+              readOnly
               required
             />
           </div>
@@ -371,13 +395,14 @@ function HealthProfile() {
             </select>
           </div>
 
-          {/* Allergy Question */}
+          {/* Allergies */}
           <div className="health-form-group allergy-question">
             <label>
               Do you have any known allergies? <span>*</span>
             </label>
 
             <div className="allergy-options">
+
               <label className="allergy-option">
                 <input
                   type="radio"
@@ -399,10 +424,11 @@ function HealthProfile() {
                 />
                 <span>No</span>
               </label>
+
             </div>
           </div>
 
-          {/* Allergy Description - Only when Yes */}
+          {/* Allergy Description */}
           {formData.hasAllergies === "Yes" && (
             <div className="health-form-group allergy-description">
               <label htmlFor="allergies">
@@ -449,19 +475,20 @@ function HealthProfile() {
             />
           </div>
 
-          {/* Error Message */}
+          {/* Error */}
           {error && (
             <p className="health-profile-error" role="alert">
               {error}
             </p>
           )}
 
-          {/* Save and Continue */}
+          {/* Save Button */}
           <button
             type="submit"
             className="health-profile-submit"
+            disabled={loading}
           >
-            Save & Continue <span>→</span>
+            {loading ? "Saving Profile..." : "Save & Continue →"}
           </button>
 
         </form>

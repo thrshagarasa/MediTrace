@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "../../assets/medivault-logo.png";
@@ -10,6 +9,7 @@ function OTPVerification() {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (value, index) => {
     if (!/^\d?$/.test(value)) return;
@@ -19,7 +19,6 @@ function OTPVerification() {
 
     setOtp(updatedOtp);
     setError("");
-    setMessage("");
 
     if (value && index < 5) {
       document.getElementById(`otp-${index + 1}`)?.focus();
@@ -29,14 +28,6 @@ function OTPVerification() {
   const handleKeyDown = (e, index) => {
     if (e.key === "Backspace" && !otp[index] && index > 0) {
       document.getElementById(`otp-${index - 1}`)?.focus();
-    }
-
-    if (e.key === "ArrowLeft" && index > 0) {
-      document.getElementById(`otp-${index - 1}`)?.focus();
-    }
-
-    if (e.key === "ArrowRight" && index < 5) {
-      document.getElementById(`otp-${index + 1}`)?.focus();
     }
   };
 
@@ -56,25 +47,15 @@ function OTPVerification() {
     ];
 
     setOtp(updatedOtp);
-    setError("");
-    setMessage("");
-
-    const nextIndex = Math.min(pastedValue.length, 5);
-    document.getElementById(`otp-${nextIndex}`)?.focus();
   };
 
-  const handleVerify = (e) => {
+  const handleVerify = async (e) => {
     e.preventDefault();
 
     const enteredOtp = otp.join("");
 
     if (enteredOtp.length !== 6) {
       setError("Please enter all 6 digits.");
-      return;
-    }
-
-    if (enteredOtp !== "123456") {
-      setError("Invalid OTP. Please enter the correct OTP.");
       return;
     }
 
@@ -87,51 +68,71 @@ function OTPVerification() {
       return;
     }
 
-    const patientId = `MV360-${Date.now()}-${Math.floor(
-      1000 + Math.random() * 9000
-    )}`;
-
-    const loggedInPatient = {
-      patientId,
-      fullName: signupData.fullName,
-      mobile: signupData.mobile,
-      email: signupData.email,
-    };
-
-    localStorage.setItem(
-      "loggedInPatient",
-      JSON.stringify(loggedInPatient)
-    );
-
-    sessionStorage.setItem("patientVerified", "true");
-
+    setLoading(true);
     setError("");
-    navigate("/patient/healthprofile");
-  };
 
-  const handleResend = () => {
-    setOtp(["", "", "", "", "", ""]);
-    setError("");
-    setMessage("Demo mode: No actual OTP has been sent.");
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/auth/verify-otp",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            mobile: signupData.mobile,
+            otp: enteredOtp,
+          }),
+        }
+      );
 
-    document.getElementById("otp-0")?.focus();
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "OTP verification failed.");
+      }
+
+      // Save JWT token
+      localStorage.setItem("patientToken", data.token);
+
+      const loggedInPatient = {
+        patientId: signupData.patientId,
+        fullName: signupData.fullName,
+        mobile: signupData.mobile,
+        email: signupData.email,
+      };
+
+      localStorage.setItem(
+        "loggedInPatient",
+        JSON.stringify(loggedInPatient)
+      );
+
+      sessionStorage.setItem("patientVerified", "true");
+
+      // Remove temporary signup information
+      sessionStorage.removeItem("patientSignup");
+
+      navigate("/patient/healthprofile");
+
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <main className="verification-page">
       <section className="verification-card">
 
-        {/* Back Button */}
         <button
           type="button"
           className="verification-back"
           onClick={() => navigate("/patient/signup")}
-          aria-label="Go back to signup"
         >
           ← Back
         </button>
 
-        {/* MediVault Logo */}
         <div className="verification-logo">
           <img
             src={logo}
@@ -140,7 +141,6 @@ function OTPVerification() {
           />
         </div>
 
-        {/* Heading */}
         <div className="verification-heading">
           <div className="verification-icon">
             <span>✉</span>
@@ -153,7 +153,6 @@ function OTPVerification() {
           </p>
         </div>
 
-        {/* OTP Form */}
         <form
           className="verification-form"
           onSubmit={handleVerify}
@@ -169,7 +168,6 @@ function OTPVerification() {
                 id={`otp-${index}`}
                 type="text"
                 inputMode="numeric"
-                autoComplete={index === 0 ? "one-time-code" : "off"}
                 maxLength={1}
                 value={digit}
                 onChange={(e) =>
@@ -178,7 +176,6 @@ function OTPVerification() {
                 onKeyDown={(e) =>
                   handleKeyDown(e, index)
                 }
-                aria-label={`OTP digit ${index + 1}`}
               />
             ))}
           </div>
@@ -198,24 +195,15 @@ function OTPVerification() {
           <button
             type="submit"
             className="verification-submit"
+            disabled={loading}
           >
-            Verify Account <span>→</span>
+            {loading ? "Verifying..." : "Verify Account →"}
           </button>
         </form>
 
-        {/* Resend OTP */}
         <div className="verification-resend">
-          <span>Didn't receive the code?</span>
-
-          <button
-            type="button"
-            onClick={handleResend}
-          >
-            Resend OTP
-          </button>
+          <span>Demo OTP: 123456</span>
         </div>
-
-      
 
       </section>
     </main>

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "../../assets/medivault-logo.png";
@@ -6,19 +5,18 @@ import logo from "../../assets/medivault-logo.png";
 function Signup() {
   const navigate = useNavigate();
 
-  // Sample patient details for testing
   const [formData, setFormData] = useState({
-    fullName: "Arun Kumar",
-    mobile: "9876543210",
-    email: "arun@example.com",
-    password: "Demo@123",
-    terms: true,
+    fullName: "",
+    mobile: "",
+    email: "",
+    password: "",
+    terms: false,
   });
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // Handle input changes
   const handleChange = (e) => {
     const { name, value, checked, type } = e.target;
 
@@ -30,11 +28,10 @@ function Signup() {
     setError("");
   };
 
-  // Handle signup submission
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    // Required field validation
     if (
       !formData.fullName.trim() ||
       !formData.mobile.trim() ||
@@ -44,48 +41,72 @@ function Signup() {
       return;
     }
 
-    // Mobile number validation
     if (!/^[6-9]\d{9}$/.test(formData.mobile)) {
-      setError("Please enter a valid 10-digit mobile number.");
+      setError("Enter a valid 10-digit mobile number.");
       return;
     }
 
-    // Password validation
     if (formData.password.length < 6) {
       setError("Password must contain at least 6 characters.");
       return;
     }
 
-    // Terms validation
     if (!formData.terms) {
       setError("Please accept the Terms and Privacy Policy.");
       return;
     }
 
-    // Save patient details for OTP verification
-    const signupData = {
-      fullName: formData.fullName.trim(),
-      mobile: formData.mobile,
-      email: formData.email.trim(),
-    };
+    setLoading(true);
 
-    sessionStorage.setItem(
-      "patientSignup",
-      JSON.stringify(signupData)
-    );
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/auth/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            fullName: formData.fullName.trim(),
+            mobile: formData.mobile,
+            email: formData.email.trim(),
+            password: formData.password,
+          }),
+        }
+      );
 
-    // Clear previous verification status
-    sessionStorage.removeItem("patientVerified");
+      const data = await response.json();
 
-    // Navigate to OTP verification
-    navigate("/patient/otp");
+      if (!response.ok) {
+        throw new Error(data.message || "Registration failed.");
+      }
+
+      sessionStorage.setItem(
+        "patientSignup",
+        JSON.stringify({
+          fullName: formData.fullName.trim(),
+          mobile: formData.mobile,
+          email: formData.email.trim(),
+          patientId: data.patientId,
+          demoOTP: data.demoOTP,
+        })
+      );
+
+      sessionStorage.removeItem("patientVerified");
+
+      navigate("/patient/otp");
+
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <main className="signup-page">
       <section className="signup-card">
 
-        {/* Back Button */}
         <button
           type="button"
           className="signup-back"
@@ -94,7 +115,6 @@ function Signup() {
           ← Back
         </button>
 
-        {/* MediVault Logo */}
         <div className="signup-brand">
           <img
             src={logo}
@@ -103,18 +123,13 @@ function Signup() {
           />
         </div>
 
-        {/* Heading */}
         <div className="signup-heading">
           <h2>Create Patient Account</h2>
           <p>Enter your details to get started.</p>
         </div>
 
-        <form
-          className="signup-form"
-          onSubmit={handleSubmit}
-        >
+        <form className="signup-form" onSubmit={handleSubmit}>
 
-          {/* Full Name */}
           <div className="signup-field">
             <label htmlFor="fullName">
               Full Name <span>*</span>
@@ -130,13 +145,11 @@ function Signup() {
                 placeholder="Enter your full name"
                 value={formData.fullName}
                 onChange={handleChange}
-                autoComplete="name"
                 required
               />
             </div>
           </div>
 
-          {/* Mobile Number */}
           <div className="signup-field">
             <label htmlFor="mobile">
               Mobile Number <span>*</span>
@@ -153,13 +166,11 @@ function Signup() {
                 value={formData.mobile}
                 onChange={handleChange}
                 maxLength={10}
-                autoComplete="tel"
                 required
               />
             </div>
           </div>
 
-          {/* Email */}
           <div className="signup-field">
             <label htmlFor="email">
               Email Address (Optional)
@@ -175,12 +186,10 @@ function Signup() {
                 placeholder="Enter your email address"
                 value={formData.email}
                 onChange={handleChange}
-                autoComplete="email"
               />
             </div>
           </div>
 
-          {/* Password */}
           <div className="signup-field">
             <label htmlFor="password">
               Password <span>*</span>
@@ -196,23 +205,19 @@ function Signup() {
                 placeholder="Create a password"
                 value={formData.password}
                 onChange={handleChange}
-                autoComplete="new-password"
                 required
               />
 
               <button
                 type="button"
                 className="signup-show-password"
-                onClick={() =>
-                  setShowPassword(!showPassword)
-                }
+                onClick={() => setShowPassword(!showPassword)}
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
           </div>
 
-          {/* Terms and Conditions */}
           <label className="signup-terms">
             <input
               type="checkbox"
@@ -222,30 +227,26 @@ function Signup() {
             />
 
             <span>
-              I agree to the{" "}
-              <a href="#terms">Terms</a> and{" "}
-              <a href="#privacy">Privacy Policy</a>.
+              I agree to the Terms and Privacy Policy.
             </span>
           </label>
 
-          {/* Error Message */}
           {error && (
             <p className="signup-error" role="alert">
               {error}
             </p>
           )}
 
-          {/* Create Account */}
           <button
             type="submit"
             className="signup-submit"
+            disabled={loading}
           >
-            Create Account <span>→</span>
+            {loading ? "Creating Account..." : "Create Account →"}
           </button>
 
         </form>
 
-        {/* Sign In */}
         <div className="signup-footer">
           Already have an account?{" "}
           <button

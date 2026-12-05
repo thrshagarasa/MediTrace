@@ -8,6 +8,7 @@ const authRoutes = require("./routes/auth");
 const profileRoutes = require("./routes/profile");
 const recordsRoutes = require("./routes/records");
 const qrRoutes = require("./routes/qr");
+const extractRoutes = require("./routes/extract");
 const app = express();
 
 // Middleware
@@ -18,6 +19,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/records", recordsRoutes);
 app.use("/api/qr", qrRoutes);
+app.use("/api/records/extract", extractRoutes);
 // Test route
 app.get("/", (req, res) => {
     res.send("MediVault 360 Backend is Running!");
